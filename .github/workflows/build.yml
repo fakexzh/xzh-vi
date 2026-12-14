@@ -47,6 +47,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: XZH-VI-tailscale-transport-windows-x64
-          path: build/Release/XZHVI.asi
+          path: |
+            build/Release/XZHVI.asi
+            XZHVI.ini.example
           if-no-files-found: error
           retention-days: 14
