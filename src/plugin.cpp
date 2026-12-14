@@ -24,6 +24,7 @@ constexpr uint32_t kText = 0xF1F5F9FF;
 constexpr uint32_t kMuted = 0x9BAAB8FF;
 constexpr uint32_t kSelected = 0x36B6A544;
 
+HMODULE g_pluginModule = nullptr;
 bool g_menuOpen = false;
 bool g_showHints = true;
 int g_selected = 0;
@@ -145,7 +146,14 @@ void notifyHostStart() {
 
 void notifyClientStart() {
     char host[64]{};
-    GetPrivateProfileStringA("Network", "HostAddress", "", host, static_cast<DWORD>(sizeof(host)), ".\\XZHVI.ini");
+    char configPath[MAX_PATH]{};
+    if (g_pluginModule && GetModuleFileNameA(g_pluginModule, configPath, MAX_PATH)) {
+        char* slash = std::strrchr(configPath, '\\');
+        if (slash) std::strcpy(slash + 1, "XZHVI.ini");
+    } else {
+        std::strcpy(configPath, ".\\XZHVI.ini");
+    }
+    GetPrivateProfileStringA("Network", "HostAddress", "", host, static_cast<DWORD>(sizeof(host)), configPath);
     if (!host[0]) {
         showNotification("XZH VI: set [Network] HostAddress=YOUR_FRIEND_TAILSCALE_IP in XZHVI.ini.");
         return;
@@ -444,6 +452,7 @@ void scriptMain() {
 
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
+        g_pluginModule = module;
         DisableThreadLibraryCalls(module);
         scriptRegister(module, scriptMain);
         keyboardHandlerRegister(onKey);
