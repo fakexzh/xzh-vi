@@ -433,6 +433,7 @@ void scriptMain() {
     logLine("XZH VI: runtime diagnostics complete.");
 
     for (;;) {
+        xzh::net::poll();
         drawMenu();
         WAIT(0);
     }
@@ -446,6 +447,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         keyboardHandlerRegister(onKey);
     } else if (reason == DLL_PROCESS_DETACH) {
         keyboardHandlerUnregister(onKey);
+        xzh::net::stop();
         scriptUnregister(module);
     }
     return TRUE;
