@@ -2,6 +2,7 @@
 #include "net.hpp"
 
 #include <cstdio>
+#include <cstring>
 
 namespace {
 constexpr char kPluginVersion[] = "0.4.0";
