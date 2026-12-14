@@ -332,7 +332,9 @@ void drawMenu() {
     drawText("Status", right + 0.022f, top + 0.095f, 0.014f, kMuted, 0);
     drawText(xzh::net::stateText(), right + rightWidth - 0.022f, top + 0.095f, 0.014f, kText, 2);
     drawText("Connected players", right + 0.022f, top + 0.145f, 0.014f, kMuted, 0);
-    char peerCountText[24]{};\n    std::snprintf(peerCountText, sizeof(peerCountText), "%d / %d", xzh::net::peerCount() + 1, g_maxPlayers);\n    drawText(peerCountText, right + rightWidth - 0.022f, top + 0.145f, 0.014f, kText, 2);
+    char peerCountText[24]{};
+    std::snprintf(peerCountText, sizeof(peerCountText), "%d / %d", xzh::net::peerCount() + 1, g_maxPlayers);
+    drawText(peerCountText, right + rightWidth - 0.022f, top + 0.145f, 0.014f, kText, 2);
     drawRect(right + 0.022f, top + 0.185f, rightWidth - 0.044f, 0.0015f, 0xFFFFFF30);
 
     switch (g_page) {
