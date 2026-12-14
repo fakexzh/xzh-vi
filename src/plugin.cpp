@@ -207,6 +207,7 @@ void onKey(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL isUpNow) 
     }
 
     if (key == VK_F4) {
+        blockGameKey(VK_F4);
         g_menuOpen = !g_menuOpen;
         if (g_menuOpen) {
             setPage(MenuPage::Home);
