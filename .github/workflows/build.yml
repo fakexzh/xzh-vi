@@ -46,7 +46,7 @@ jobs:
       - name: Upload XZH VI plugin
         uses: actions/upload-artifact@v4
         with:
-          name: XZH-VI-loader-proof-windows-x64
+          name: XZH-VI-tailscale-transport-windows-x64
           path: build/Release/XZHVI.asi
           if-no-files-found: error
           retention-days: 14
