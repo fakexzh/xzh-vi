@@ -149,10 +149,10 @@ void notifyClientStart() {
     char host[64]{};
     char configPath[MAX_PATH]{};
     if (g_pluginModule && GetModuleFileNameA(g_pluginModule, configPath, MAX_PATH)) {
-        char* slash = std::strrchr(configPath, '\\');
-        if (slash) std::strcpy(slash + 1, "XZHVI.ini");
+        char* slash = strrchr(configPath, '\\');
+        if (slash) strcpy_s(slash + 1, MAX_PATH - static_cast<size_t>(slash + 1 - configPath), "XZHVI.ini");
     } else {
-        std::strcpy(configPath, ".\\XZHVI.ini");
+        strcpy_s(configPath, MAX_PATH, ".\\XZHVI.ini");
     }
     GetPrivateProfileStringA("Network", "HostAddress", "", host, static_cast<DWORD>(sizeof(host)), configPath);
     if (!host[0]) {
