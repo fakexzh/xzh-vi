@@ -1,0 +1,52 @@
+name: Windows x64 build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Check out XZH VI
+        uses: actions/checkout@v4
+
+      - name: Download the official ViceHook SDK
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "ViceHook-0.9.1-windows-x64.zip"
+          $extract = Join-Path $env:RUNNER_TEMP "ViceHook-SDK"
+          Invoke-WebRequest -Uri "https://github.com/0x000NULL/vicehook/releases/download/v0.9.1/ViceHook-0.9.1-windows-x64.zip" -OutFile $archive
+          Expand-Archive -Path $archive -DestinationPath $extract -Force
+
+          $sdk = Get-ChildItem -Path $extract -Directory -Recurse |
+            Where-Object {
+              (Test-Path (Join-Path $_.FullName "inc/main.h")) -and
+              (Test-Path (Join-Path $_.FullName "lib/ViceHook.lib"))
+            } |
+            Select-Object -First 1
+
+          if (-not $sdk) {
+            throw "The official ViceHook archive did not contain the expected SDK layout."
+          }
+
+          "VICEHOOK_SDK=$($sdk.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DVICEHOOK_SDK="$env:VICEHOOK_SDK"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload XZH VI plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: XZH-VI-loader-proof-windows-x64
+          path: build/Release/XZHVI.asi
+          if-no-files-found: error
+          retention-days: 14
