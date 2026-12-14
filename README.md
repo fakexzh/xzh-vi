@@ -2,7 +2,7 @@
 
 A community multiplayer/co-op experiment for Grand Theft Auto VI running through VODKA and compatible Xbox-compatibility layers.
 
-> **Status: research / prototype planning.** This repository does not yet contain a playable multiplayer mod. Compatibility, synchronization, and runtime integration must be proven before a release can be promised.
+> **Status: early transport prototype.** The v0.4.0 branch adds a Tailscale-routed UDP host/client handshake. It is not yet a playable shared-world multiplayer mod.
 
 ## Project goals
 
@@ -30,7 +30,7 @@ See [Architecture](docs/ARCHITECTURE.md) and [Compatibility](docs/COMPATIBILITY.
 
 1. **Loader proof:** build a harmless plugin that logs initialization and clean shutdown.
 2. **Runtime capability report:** report VODKA/layer identity, ViceHook presence/version, game build, and required SDK exports.
-3. **Transport prototype:** establish a small authenticated host/client connection without touching game state.
+3. **Transport prototype:** establish a Tailscale-routed UDP host/client handshake without touching game state. (Implemented as an initial, unauthenticated proof in v0.4.0.)
 4. **Session lifecycle:** host, join, leave, timeout, and reconnect behavior.
 5. **Game-state experiment:** only after the previous milestones pass, investigate safe remote-player representation and synchronization.
 6. **Co-op expansion:** evaluate vehicles, interactions, mission state, persistence, and conflict handling separately.

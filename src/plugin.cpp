@@ -1,9 +1,10 @@
 #include "main.h"
+#include "net.hpp"
 
 #include <cstdio>
 
 namespace {
-constexpr char kPluginVersion[] = "0.3.0";
+constexpr char kPluginVersion[] = "0.4.0";
 constexpr char kProtocolVersion[] = "1";
 
 enum class MenuPage {
@@ -130,8 +131,32 @@ void goBack() {
     }
 }
 
-void notifyNetworkingPending() {
-    showNotification("XZH VI: session networking is not available in this menu prototype yet.");
+constexpr unsigned short kSessionPort = 47821;
+
+void notifyHostStart() {
+    if (xzh::net::startHost(kSessionPort)) {
+        showNotification("XZH VI: host active. Share your Tailscale IPv4 address with your friend.");
+        logLine("XZH VI: UDP host listening on port 47821.");
+    } else {
+        showNotification("XZH VI: could not start host. Check whether UDP port 47821 is already in use.");
+        logLine("XZH VI: failed to start UDP host.");
+    }
+}
+
+void notifyClientStart() {
+    char host[64]{};
+    GetPrivateProfileStringA("Network", "HostAddress", "", host, static_cast<DWORD>(sizeof(host)), ".\\XZHVI.ini");
+    if (!host[0]) {
+        showNotification("XZH VI: set [Network] HostAddress=YOUR_FRIEND_TAILSCALE_IP in XZHVI.ini.");
+        return;
+    }
+    if (xzh::net::startClient(host, kSessionPort)) {
+        showNotification("XZH VI: connecting to host over Tailscale.");
+        logLine("XZH VI: UDP client connection attempt started.");
+    } else {
+        showNotification("XZH VI: invalid host address or socket startup failed.");
+        logLine("XZH VI: failed to start UDP client.");
+    }
 }
 
 void activateSelection() {
@@ -159,7 +184,7 @@ void activateSelection() {
         break;
     case MenuPage::HostSession:
         if (g_selected == 0) {
-            notifyNetworkingPending();
+            notifyHostStart();
         } else if (g_selected == 1) {
             g_maxPlayers = (g_maxPlayers < 8) ? g_maxPlayers + 1 : 2;
         } else if (g_selected == 2) {
@@ -167,8 +192,10 @@ void activateSelection() {
         }
         break;
     case MenuPage::JoinSession:
-        if (g_selected == 0 || g_selected == 1) {
-            notifyNetworkingPending();
+        if (g_selected == 0) {
+            showNotification("XZH VI: configure the host Tailscale IP in XZHVI.ini, then select Join Session.");
+        } else if (g_selected == 1) {
+            notifyClientStart();
         } else if (g_selected == 2) {
             goBack();
         }
@@ -303,9 +330,11 @@ void drawMenu() {
     drawRect(right, top, rightWidth, height, kPanelAlt);
     drawText("SESSION OVERVIEW", right + 0.022f, top + 0.025f, 0.016f, kAccent, 0);
     drawText("Status", right + 0.022f, top + 0.095f, 0.014f, kMuted, 0);
-    drawText("OFFLINE", right + rightWidth - 0.022f, top + 0.095f, 0.014f, kText, 2);
+    drawText(xzh::net::stateText(), right + rightWidth - 0.022f, top + 0.095f, 0.014f, kText, 2);
     drawText("Connected players", right + 0.022f, top + 0.145f, 0.014f, kMuted, 0);
-    drawText("1 / 1", right + rightWidth - 0.022f, top + 0.145f, 0.014f, kText, 2);
+    char peerCountText[24]{};
+    std::snprintf(peerCountText, sizeof(peerCountText), "%d / %d", xzh::net::peerCount() + 1, g_maxPlayers);
+    drawText(peerCountText, right + rightWidth - 0.022f, top + 0.145f, 0.014f, kText, 2);
     drawRect(right + 0.022f, top + 0.185f, rightWidth - 0.044f, 0.0015f, 0xFFFFFF30);
 
     switch (g_page) {
@@ -333,7 +362,7 @@ void drawMenu() {
     case MenuPage::Players:
         drawText("LOCAL PLAYER", right + 0.022f, top + 0.225f, 0.013f, kAccent, 0);
         drawText("You", right + 0.022f, top + 0.265f, 0.014f, kText, 0);
-        drawText("No remote players connected.", right + 0.022f, top + 0.315f, 0.013f, kMuted, 0);
+        drawText(xzh::net::peerCount() ? xzh::net::peerAddress() : "No remote peers connected.", right + 0.022f, top + 0.315f, 0.013f, kMuted, 0);
         break;
     case MenuPage::Settings:
         drawText("Navigate with arrow keys.", right + 0.022f, top + 0.225f, 0.013f, kText, 0);
@@ -406,6 +435,7 @@ void scriptMain() {
     logLine("XZH VI: runtime diagnostics complete.");
 
     for (;;) {
+        xzh::net::poll();
         drawMenu();
         WAIT(0);
     }
@@ -419,6 +449,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         keyboardHandlerRegister(onKey);
     } else if (reason == DLL_PROCESS_DETACH) {
         keyboardHandlerUnregister(onKey);
+        xzh::net::stop();
         scriptUnregister(module);
     }
     return TRUE;
