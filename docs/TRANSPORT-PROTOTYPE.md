@@ -13,7 +13,7 @@ This is a transport/handshake proof, **not yet game-state synchronization**. It 
 1. Install and sign in to Tailscale on both PCs; make sure both devices appear online in the same tailnet.
 2. On the host PC, launch the game and XZH VI, open F4 > Host Session > Create Session.
 3. Find the host PC's Tailscale IPv4 address in the Tailscale app (usually in the 100.x.y.z range).
-4. On the joining PC, create `XZHVI.ini` in the game's current working directory (normally the VODKA/game folder) with:
+4. On the joining PC, place `XZHVI.ini` in the same `mods` folder as `XZHVI.asi` with:
 
 ```ini
 [Network]
