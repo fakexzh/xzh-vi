@@ -1,0 +1,36 @@
+# CMake / native builds
+/build/
+/out/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/compile_commands.json
+/Makefile
+
+# Visual Studio
+/.vs/
+/x64/
+/Win32/
+/Debug/
+/Release/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# Binaries and debug symbols
+*.dll
+*.asi
+*.exe
+*.pdb
+*.ilk
+*.obj
+*.lib
+*.exp
+
+# Logs and local configuration
+*.log
+*.local
+.env
+.env.*
