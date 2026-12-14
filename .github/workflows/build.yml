@@ -43,12 +43,17 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: Upload XZH VI plugin
+      - name: Stage XZH VI package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item build/Release/XZHVI.asi dist/XZHVI.asi
+          Copy-Item XZHVI.ini.example dist/XZHVI.ini.example
+
+      - name: Upload XZH VI package
         uses: actions/upload-artifact@v4
         with:
           name: XZH-VI-tailscale-transport-windows-x64
-          path: |
-            build/Release/XZHVI.asi
-            XZHVI.ini.example
+          path: dist/*
           if-no-files-found: error
           retention-days: 14
