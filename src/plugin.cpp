@@ -4,7 +4,7 @@
 #include <cstdio>
 
 namespace {
-constexpr char kPluginVersion[] = "0.3.0";
+constexpr char kPluginVersion[] = "0.4.0";
 constexpr char kProtocolVersion[] = "1";
 
 enum class MenuPage {
@@ -360,7 +360,7 @@ void drawMenu() {
     case MenuPage::Players:
         drawText("LOCAL PLAYER", right + 0.022f, top + 0.225f, 0.013f, kAccent, 0);
         drawText("You", right + 0.022f, top + 0.265f, 0.014f, kText, 0);
-        drawText("No remote players connected.", right + 0.022f, top + 0.315f, 0.013f, kMuted, 0);
+        drawText(xzh::net::peerCount() ? xzh::net::peerAddress() : "No remote peers connected.", right + 0.022f, top + 0.315f, 0.013f, kMuted, 0);
         break;
     case MenuPage::Settings:
         drawText("Navigate with arrow keys.", right + 0.022f, top + 0.225f, 0.013f, kText, 0);
